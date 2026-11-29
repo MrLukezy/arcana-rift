@@ -27,6 +27,7 @@ export function mountPack(host, opts = {}) {
             <i class="pouch-shine"></i>
             <span class="tear-label">◀ 撕开封条 ⟶</span>
             <i class="tear-guide"></i>
+            <i class="tear-shadow" id="tearShadow"></i>
             <span class="lip-shadow"><i class="foil-lip" id="bodyLip"></i></span>
             <div class="pouch-foil-frame">
               <div class="pouch-header">
@@ -59,6 +60,7 @@ export function mountPack(host, opts = {}) {
   const tearFlap = host.querySelector("#tearFlap");
   const bodyLip = host.querySelector("#bodyLip");
   const tearGlow = host.querySelector("#tearGlow");
+  const tearShadow = host.querySelector("#tearShadow");
   const grabZone = host.querySelector("#grabZone");
   const lightJet = host.querySelector("#lightJet");
   const faces = [host.querySelector(".pouch-face.front"), host.querySelector(".pouch-face.back")];
@@ -171,9 +173,15 @@ export function mountPack(host, opts = {}) {
     faces[1].style.clipPath = polyFromPoints(mirrorPointsX(bodyPoly));
     const lipBand = buildLipBand(d > 0 ? [...tornPart, tipVert] : [tipVert, ...tornPart], 1.6);
     bodyLip.style.clipPath = polyFromPoints(lipBand);
+    if (tearShadow) {
+      const line = [...tornPart, tipVert].map((q) => [q[0], q[1]]);
+      const band = line.concat(line.slice().reverse().map((q) => [q[0], q[1] + 13]));
+      tearShadow.style.clipPath = polyFromPoints(band);
+      tearShadow.style.opacity = Math.min(0.72, p * 1.3).toFixed(2);
+    }
     if (tearGlow) {
       tearGlow.style.clipPath = polyFromPoints(lipBand);
-      tearGlow.style.opacity = Math.min(0.95, p * 3.2).toFixed(2);
+      tearGlow.style.opacity = Math.min(0.6, p * 1.6).toFixed(2);
     }
 
     tearFlap.style.transformOrigin = `${tipX}% ${tipY}%`;
@@ -251,6 +259,22 @@ export function mountPack(host, opts = {}) {
       <ellipse cx="50" cy="72" rx="26" ry="7" fill="#fff" opacity=".9"/>`;
   }
 
+  /* 撕扯时飞出的碎屑光点 */
+  function spawnSparks(yPct, p) {
+    const hostW = pk.clientWidth;
+    for (let i = 0; i < 2; i++) {
+      const sp = document.createElement("i");
+      sp.className = "tear-spark";
+      sp.style.left = (hostW * (0.08 + st.p * 0.84) + rand(-10, 10)) + "px";
+      sp.style.top = (yPct * pk.clientHeight / 100) + "px";
+      sp.style.setProperty("--dx", rand(-26, 26).toFixed(0) + "px");
+      sp.style.setProperty("--dy", rand(-30, 8).toFixed(0) + "px");
+      sp.style.setProperty("--sz", rand(2, 4.4).toFixed(1) + "px");
+      pk.appendChild(sp);
+      setTimeout(() => sp.remove(), 620);
+    }
+  }
+
   function playJet() {
     lightJet.classList.add("on");
     setTimeout(() => lightJet.classList.remove("on"), 1800);
@@ -298,6 +322,7 @@ export function mountPack(host, opts = {}) {
     st.target = clamp(drag.p0 + deltaP, st.target, 1);
     const steer = clamp(dy / Math.max(60, Math.abs(dx)), -0.7, 0.7) * (packWidth / packHeight);
     steerRemainingTear(steer, st.p, st.dir);
+    if (Math.random() < 0.55) spawnSparks(tearYAt(st.p) + 8, st.p);
     onRip(Math.min(1, st.target * 1.15));
     if (st.target >= 0.995) finishTear();
   };
@@ -342,12 +367,12 @@ export function mountPack(host, opts = {}) {
       if (flash) {
         flash.style.transition = "none";
         flash.style.clipPath = "none";
-        flash.style.opacity = "1";
-        flash.style.filter = "blur(16px) brightness(2.2)";
+        flash.style.opacity = "0.85";
+        flash.style.filter = "blur(14px) brightness(1.9)";
         requestAnimationFrame(() => {
-          flash.style.transition = "opacity .55s, filter .55s";
+          flash.style.transition = "opacity .3s, filter .3s";
           flash.style.opacity = "0";
-          flash.style.filter = "blur(30px) brightness(3)";
+          flash.style.filter = "blur(26px) brightness(2.4)";
         });
       }
       pk.classList.add("opened");

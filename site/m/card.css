@@ -35,6 +35,7 @@
   aspect-ratio: 5 / 7;
   border-radius: 11px;
   transform-style: preserve-3d;
+  perspective: 780px;
   transform:
     translateZ(0)
     rotateX(var(--rx, 0deg))
@@ -50,7 +51,8 @@
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  overflow: hidden;
+  overflow: visible;
+  transform-style: preserve-3d;
   background: #17102b;
   box-shadow:
     0 10px 24px rgba(0, 0, 0, 0.55),
@@ -61,6 +63,7 @@
 .mc-bg {
   position: absolute; inset: 0; z-index: 0;
   width: 100%; height: 100%; object-fit: cover;
+  border-radius: 11px;
   transform: translate3d(calc((var(--px) - 50) * 0.07px), calc((var(--py) - 50) * 0.07px), 0) scale(1.07);
 }
 
@@ -101,14 +104,18 @@
 .mc-ch {
   position: absolute; inset: 0; z-index: 3;
   width: 100%; height: 100%; object-fit: cover;
-  transform: translate3d(calc((var(--px) - 50) * 0.3px), calc((var(--py) - 50) * 0.3px), 0) scale(1.035);
+  transform:
+    translate3d(calc((var(--px) - 50) * 0.46px), calc((var(--py) - 50) * 0.46px), 17px)
+    scale(0.978);
 }
 
 /* 铭牌 */
 .mc-plate {
   position: absolute; inset: 0; z-index: 4;
   width: 100%; height: 100%; object-fit: cover;
-  transform: translate3d(calc((var(--px) - 50) * 0.34px), calc((var(--py) - 50) * 0.34px), 0);
+  transform:
+    translate3d(calc((var(--px) - 50) * 0.34px), calc((var(--py) - 50) * 0.34px), 8px)
+    scale(0.99);
 }
 
 /* 铭牌信息层：3D 挤出标题 + 属性行 */
@@ -117,7 +124,8 @@
   z-index: 5; pointer-events: none;
   padding: 26px 7% 8px;
   text-align: center;
-  transform: rotate(calc(var(--rz, 0deg) * -0.4)) translateZ(12px);
+  border-radius: 0 0 11px 11px;
+  transform: translateZ(0);
   transform-origin: 50% 100%;
   background: linear-gradient(180deg,
     transparent 0%,
