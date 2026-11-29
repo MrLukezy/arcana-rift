@@ -475,3 +475,30 @@ hp  = 70 + 角色战力 * 1.2 + Σ(装备战力 * 0.7)
 
 `site/m/enemies.js` 定义名号、血量、攻击、属性与描述，并按历史胜场成长：
 血量 ×(1 + 胜场 × 0.12)，攻击 ×(1 + 胜场 × 0.07)。
+
+## 第十三轮：卡背 + 转圈中直接放大
+
+### 卡背
+
+原来用 `backface-visibility: hidden` 让转到背面的卡直接消失，看起来像卡牌凭空消失。
+改成双面结构：
+
+```html
+<div class="orbit-card">
+  <div class="oc-face oc-front">…全息正面…</div>
+  <div class="oc-face oc-back"><img src="../img/ui/card_back.webp"></div>
+</div>
+```
+
+`oc-back` 用 `rotateY(180deg) translateZ(0.4px)` 贴到背面，
+两个面都 `backface-visibility: hidden`，所以转到背侧时自然露出卡背。
+卡背是 hfsy 生成的紫丝绒 + 鎏金八芒星图案。
+
+### 转圈中直接放大
+
+删掉了「点一下切换到网格总览」的那一步。现在：
+
+- 点任意一张卡 → 该卡原地放大（`.ozoom`，从 `scale(.35) rotateY(-40deg)` 弹入）
+- **背后的圆环继续旋转**（只加 3px 模糊 + 半透明遮罩，能看见卡在转）
+- 轻点任意处收起，回到转圈状态
+- 底部两个按钮：`再开一包` / `收下`

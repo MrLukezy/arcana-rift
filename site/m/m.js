@@ -351,32 +351,22 @@ let packState = { opening: false, results: [], torn: false, phase: "pack" };
 
 function viewPack() {
   syncFree();
-  if (packState.results.length && packState.phase === "reveal") {
+  if (packState.results.length) {
     return `
     <div class="orbit-stage" id="orbitStage">
       <div class="orbit-glow"></div>
       <div class="orbit-ring">
         ${packState.results.map((r, i) => `
-          <div class="orbit-card" style="--i:${i};--n:${packState.results.length};--d:${i * 90}ms">
-            ${cardHTML(r.card, { power: pickPower(r.card.id) })}
+          <div class="orbit-card" style="--i:${i};--n:${packState.results.length};--d:${i * 90}ms" data-oc="${i}">
+            <div class="oc-face oc-front">${cardHTML(r.card, { power: pickPower(r.card.id) })}</div>
+            <div class="oc-face oc-back"><img src="../img/ui/card_back.webp" alt="" draggable="false"></div>
           </div>`).join("")}
       </div>
-      <div class="orbit-hint">轻点查看全部</div>
-    </div>`;
-  }
-  if (packState.results.length) {
-    return `
-    <div class="pack-stage">
-      <div class="pack-hint">本次开出 <b>${packState.results.length}</b> 张</div>
-      <div class="result-grid">
-        ${packState.results.map((r, i) => `
-          <div class="result-card ${r.isNew ? "new" : ""}" data-res="${i}" style="animation-delay:${i * 70}ms">
-            ${cardHTML(r.card, { power: pickPower(r.card.id) })}
-          </div>`).join("")}
+      <div class="orbit-hint">轻点卡牌放大查看</div>
+      <div class="orbit-actions">
+        <button class="btn ghost sm" id="packAgain">再开一包</button>
+        <button class="btn sm" id="packDone">收下</button>
       </div>
-      <button class="btn" id="packAgain">再开一包</button>
-      <button class="btn ghost" style="margin-left:8px" id="packDone">收好</button>
-      <div class="hint" style="margin-top:14px">新卡会自动进入背包</div>
     </div>`;
   }
 
@@ -390,6 +380,21 @@ function viewPack() {
       <div class="hint" style="margin-top:8px">免费包每 ${FREE_MS / 60000} 分钟 +1，最多存 ${FREE_MAX} 个</div>
     </div>
   </div>`;
+}
+
+/* 转圈中点卡 → 原地放大，圆环继续转 */
+function zoomCard(r) {
+  if (!r) return;
+  const box = document.createElement("div");
+  box.className = "ozoom";
+  box.innerHTML = `
+    <div class="ozoom-card">${cardHTML(r.card, { lg: true, power: pickPower(r.card.id) })}</div>
+    <div class="ozoom-tip">轻点任意处收起</div>`;
+  document.body.appendChild(box);
+  bindHolo(box);
+  const close = () => box.remove();
+  box.addEventListener("pointerdown", close, { once: true });
+  sfx.call("cardFlip", ORDER.indexOf(r.card.rarity) + 1, 0);
 }
 
 function finishTear() {
@@ -658,8 +663,8 @@ document.addEventListener("click", (e) => {
   if (t.id === "goPack") { tab = "pack"; render(); return; }
   if (t.id === "goTasks") { openSheet(viewTasks() + `<div class="sheet-actions"><button class="btn ghost" data-act="close">关闭</button></div>`); return; }
   if (t.id === "goMail") { openMail(); return; }
-  if (t.id === "packAgain") { packState.results = []; packState.phase = "pack"; render(); return; }
-  if (t.id === "packDone") { packState.results = []; packState.phase = "pack"; tab = "home"; render(); return; }
+  if (t.id === "packAgain") { packState.results = []; render(); return; }
+  if (t.id === "packDone") { packState.results = []; tab = "home"; render(); return; }
   if (t.id === "buyPack") {
     if (S.coins < 180) return toast("金币不够");
     S.coins -= 180; packState.paid = true; save(); paintTop();
@@ -674,9 +679,9 @@ document.addEventListener("click", (e) => {
   const f = t.closest("[data-f]");
   if (f) { bagFilter = f.dataset.f; render(); return; }
 
-  if (t.closest("#orbitStage")) {
-    packState.phase = "grid";
-    render();
+  const oc = t.closest("[data-oc]");
+  if (oc) {
+    zoomCard(packState.results[+oc.dataset.oc]);
     return;
   }
 
