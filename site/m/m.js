@@ -430,6 +430,32 @@ function finishTear() {
 
 /* ───────── 对战（三消） ───────── */
 const sfx = createSoundController();
+
+/* 触感反馈（安卓支持，iOS 会静默忽略） */
+function buzz(ms = 8) {
+  try { navigator.vibrate && navigator.vibrate(ms); } catch {}
+}
+
+/* 按钮水波：按下处扩散一圈 */
+function ripple(el, x, y) {
+  if (!el || el.disabled) return;
+  const r = el.getBoundingClientRect();
+  const d = Math.max(r.width, r.height);
+  const dot = document.createElement("i");
+  dot.className = "rip";
+  dot.style.width = dot.style.height = d + "px";
+  dot.style.left = (x - r.left - d / 2) + "px";
+  dot.style.top = (y - r.top - d / 2) + "px";
+  el.appendChild(dot);
+  setTimeout(() => dot.remove(), 560);
+}
+
+document.addEventListener("pointerdown", (e) => {
+  const hit = e.target.closest(".btn, .chip, .tab, .bag-item, .slot, .result-card");
+  if (!hit) return;
+  ripple(hit, e.clientX, e.clientY);
+  buzz(6);
+}, { passive: true });
 let packInst = null;
 let fightMode = "setup";
 let battleInst = null;
@@ -610,13 +636,19 @@ const VIEWS = {
 };
 
 const TAB_BG = {
-  home: "bg_shop", bag: "bg_shop", pack: "bg_crystal", fight: "bg_sky", trade: "bg_sky",
+  home: "bg2_aurora", bag: "bg2_aurora", pack: "bg2_aurora", fight: "bg2_night", trade: "bg2_aurora",
 };
 
 function render() {
   paintTop();
+  document.body.style.setProperty(
+    "--bg-img", `url(../img/bg/${TAB_BG[tab] || "bg2_aurora"}.webp)`);
   const html = VIEWS[tab]();
-  $("#view").innerHTML = html;
+  const view = $("#view");
+  view.innerHTML = html;
+  view.classList.remove("enter");
+  void view.offsetWidth;
+  view.classList.add("enter");
   $$(".tab").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
   if (tab === "pack") {
     if (packState.results.length) startTilt();

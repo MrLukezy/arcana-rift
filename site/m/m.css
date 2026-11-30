@@ -217,8 +217,8 @@ body::after {
   display: flex; align-items: center; gap: 7px;
   font-size: 14px; font-weight: 900; letter-spacing: 0.03em;
   margin: 18px 4px 10px;
-  color: #33215f;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 1), 0 0 14px rgba(255, 255, 255, 0.9);
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(20, 8, 46, 0.85), 0 0 18px rgba(120, 80, 200, 0.7);
 }
 .h2::before {
   content: ""; width: 13px; height: 13px;
@@ -378,8 +378,14 @@ body::after {
   box-shadow: 0 2px 6px rgba(120, 80, 10, 0.4);
 }
 .bag-empty {
-  text-align: center; color: rgba(52, 38, 94, 0.9); font-size: 12.5px; padding: 46px 0; line-height: 1.9; font-weight: 700;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 14px rgba(255, 255, 255, 0.85);
+  text-align: center; color: #fff; font-size: 12.5px; padding: 30px 18px; line-height: 1.95; font-weight: 700;
+  text-shadow: 0 2px 8px rgba(20, 8, 46, 0.9);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  margin-top: 8px;
+  grid-column: 1 / -1;
 }
 
 .r-common { background: linear-gradient(160deg, #dfe4ef, #a9b3c8); color: #2a3247; }
@@ -649,8 +655,13 @@ body::after {
 @keyframes toastOut { to { transform: translateY(-6px); opacity: 0; } }
 
 .hint {
-  font-size: 11.5px; color: rgba(52, 38, 94, 0.9); line-height: 1.75; font-weight: 600;
-  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95), 0 0 12px rgba(255, 255, 255, 0.8);
+  font-size: 11.5px; color: rgba(255, 255, 255, 0.88); line-height: 1.75; font-weight: 600;
+  text-shadow: 0 1px 4px rgba(20, 8, 46, 0.85);
+}
+/* 面板里的说明文字仍然用深色 */
+.panel .hint, .sheet-card .hint, .tile .hint {
+  color: rgba(52, 38, 94, 0.9);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.95);
 }
 .center { text-align: center; }
 
@@ -837,3 +848,36 @@ body::after {
   display: flex; gap: 10px; justify-content: center;
 }
 .orbit-actions .btn { min-width: 118px; }
+
+/* ───────── 手感：水波 / 按压 / 入场 ───────── */
+.btn, .chip, .tab, .bag-item, .slot, .result-card, .tile {
+  position: relative;
+  overflow: hidden;
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+}
+.rip {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,255,255,.85) 0%, rgba(255,255,255,.35) 45%, transparent 70%);
+  transform: scale(0);
+  animation: ripOut 0.55s ease-out forwards;
+  z-index: 9;
+}
+@keyframes ripOut {
+  to { transform: scale(1); opacity: 0; }
+}
+
+/* 所有可点元素按下时轻微下沉 */
+.btn:active { transform: translateY(1.5px) scale(0.985); }
+.chip:active, .tab:active { transform: scale(0.94); }
+.bag-item:active, .result-card:active, .slot:active { transform: scale(0.955); }
+.tile:active { transform: scale(0.99); }
+
+/* 切换页面时内容轻轻上浮 */
+#view.enter { animation: viewIn 0.26s cubic-bezier(.22,1,.36,1); }
+@keyframes viewIn {
+  from { opacity: 0; transform: translateY(10px); }
+}
+
+/* 宝石交换更快更跟手 */
+.m3-tile { transition-duration: 0.14s; }

@@ -54,44 +54,71 @@ export function bindHolo(root = document) {
     if (el.dataset.bound) return;
     el.dataset.bound = "1";
 
+    // 目标值与当前值分离，用 rAF 缓动，手感更顺
+    const tgt = { px: 50, py: 50, rx: 0, ry: 0, rz: 0, hyp: 0 };
+    const cur = { px: 50, py: 50, rx: 0, ry: 0, rz: 0, hyp: 0 };
+    let raf = 0, dragging = false;
+
+    const apply = () => {
+      el.style.setProperty("--px", cur.px.toFixed(2));
+      el.style.setProperty("--py", cur.py.toFixed(2));
+      el.style.setProperty("--rx", cur.rx.toFixed(2) + "deg");
+      el.style.setProperty("--ry", cur.ry.toFixed(2) + "deg");
+      el.style.setProperty("--rz", cur.rz.toFixed(2) + "deg");
+      el.style.setProperty("--hyp", cur.hyp.toFixed(3));
+    };
+
+    const tick = () => {
+      const k = dragging ? 0.42 : 0.16;   // 跟手快，回弹柔
+      let moving = false;
+      for (const key of ["px", "py", "rx", "ry", "rz", "hyp"]) {
+        const d = tgt[key] - cur[key];
+        if (Math.abs(d) > 0.01) { cur[key] += d * k; moving = true; }
+        else cur[key] = tgt[key];
+      }
+      apply();
+      raf = moving ? requestAnimationFrame(tick) : 0;
+    };
+    const kick = () => { if (!raf) raf = requestAnimationFrame(tick); };
+
     const set = (x, y) => {
       const r = el.getBoundingClientRect();
       const px = Math.min(100, Math.max(0, ((x - r.left) / r.width) * 100));
       const py = Math.min(100, Math.max(0, ((y - r.top) / r.height) * 100));
-      el.style.setProperty("--px", px.toFixed(1));
-      el.style.setProperty("--py", py.toFixed(1));
-      el.style.setProperty("--ry", ((px - 50) * 0.28).toFixed(2) + "deg");
-      el.style.setProperty("--rx", ((50 - py) * 0.34).toFixed(2) + "deg");
-      el.style.setProperty("--rz", ((px - 50) * 0.1).toFixed(2) + "deg");
-      el.style.setProperty("--hyp", Math.min(1, Math.abs(px - 50) / 50 + Math.abs(py - 50) / 50).toFixed(2));
+      tgt.px = px; tgt.py = py;
+      tgt.ry = (px - 50) * 0.3;
+      tgt.rx = (50 - py) * 0.36;
+      tgt.rz = (px - 50) * 0.1;
+      tgt.hyp = Math.min(1, Math.abs(px - 50) / 50 + Math.abs(py - 50) / 50);
+      kick();
     };
 
     const reset = () => {
-      el.style.setProperty("--rx", "0deg");
-      el.style.setProperty("--ry", "0deg");
-      el.style.setProperty("--px", "50");
-      el.style.setProperty("--py", "50");
-      el.style.setProperty("--hyp", "0");
+      tgt.px = 50; tgt.py = 50;
+      tgt.rx = 0; tgt.ry = 0; tgt.rz = 0; tgt.hyp = 0;
+      kick();
     };
 
     el.addEventListener("pointerdown", (e) => {
-      el.dataset.drag = "1";
+      dragging = true;
       el.classList.add("manual");
       set(e.clientX, e.clientY);
+      if (navigator.vibrate) navigator.vibrate(8);
     });
     el.addEventListener("pointermove", (e) => {
-      if (e.pointerType === "mouse" || el.dataset.drag === "1") set(e.clientX, e.clientY);
+      if (e.pointerType === "mouse" || dragging) set(e.clientX, e.clientY);
     });
     const back = () => {
-      el.dataset.drag = "";
+      dragging = false;
       reset();
       setTimeout(() => el.classList.remove("manual"), 900);
     };
     el.addEventListener("pointerup", back);
     el.addEventListener("pointercancel", back);
     el.addEventListener("pointerleave", (e) => {
-      if (e.pointerType === "mouse") reset();
-      else if (el.dataset.drag !== "1") reset();
+      if (dragging && e.pointerType !== "mouse") return;
+      dragging = false;
+      reset();
     });
   });
 }
