@@ -245,6 +245,8 @@
 .mc-shine {
   position: absolute; inset: -30% -60%; z-index: 7;
   pointer-events: none;
+  /* 取消 overflow 裁剪后必须自己裁，否则彩虹会泼满整屏 */
+  clip-path: inset(18.75% 27.27% round 10px);
   background: linear-gradient(
     108deg,
     transparent 30%,
